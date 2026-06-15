@@ -1,92 +1,515 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Counter</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counter Dashboard</title>
 
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --bg:#050505;
+    --card:#111111;
+    --border:#262626;
+    --text:#ffffff;
+    --muted:#9ca3af;
+}
+
+body{
+    min-height:100vh;
+    background:
+        radial-gradient(circle at top left,#1e293b 0%,transparent 35%),
+        radial-gradient(circle at top right,#581c87 0%,transparent 35%),
+        radial-gradient(circle at bottom,#0f172a 0%,transparent 40%),
+        #000;
+    color:var(--text);
+    font-family:Inter,system-ui,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+.container{
+    text-align:center;
+    width:min(1400px,95vw);
+    padding:2rem;
+}
+
+.counter{
+    font-size:clamp(3rem,8vw,8rem);
+    font-weight:900;
+    line-height:1.1;
+    letter-spacing:-0.05em;
+    text-shadow:0 0 40px rgba(255,255,255,.08);
+}
+
+.started{
+    margin-top:1.5rem;
+    color:var(--muted);
+    font-size:1.1rem;
+}
+
+.settings-btn{
+    position:fixed;
+    top:24px;
+    right:24px;
+
+    width:64px;
+    height:64px;
+
+    border:none;
+    border-radius:18px;
+
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(20px);
+
+    color:white;
+    font-size:26px;
+
+    cursor:pointer;
+
+    transition:.25s ease;
+}
+
+.settings-btn:hover{
+    transform:translateY(-2px) scale(1.05);
+    background:rgba(255,255,255,.15);
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(10px);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    opacity:0;
+    pointer-events:none;
+
+    transition:.25s ease;
+}
+
+.modal.show{
+    opacity:1;
+    pointer-events:auto;
+}
+
+.modal-card{
+    width:min(520px,92vw);
+
+    background:rgba(15,15,15,.95);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:28px;
+
+    padding:2rem;
+
+    transform:translateY(20px);
+
+    transition:.25s ease;
+}
+
+.modal.show .modal-card{
+    transform:translateY(0);
+}
+
+.modal-title{
+    font-size:1.6rem;
+    font-weight:800;
+    margin-bottom:1.5rem;
+}
+
+input[type="datetime-local"]{
+    width:100%;
+
+    padding:1rem;
+
+    border-radius:16px;
+
+    border:1px solid var(--border);
+
+    background:#151515;
+
+    color:white;
+
+    font-size:1rem;
+
+    outline:none;
+}
+
+.actions{
+    margin-top:1.5rem;
+    display:grid;
+    gap:12px;
+}
+
+.btn{
+    border:none;
+    border-radius:16px;
+    padding:14px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:1rem;
+    transition:.2s;
+}
+
+.btn:hover{
+    transform:translateY(-2px);
+}
+
+.primary{
+    background:white;
+    color:black;
+}
+
+.danger{
+    background:#ef4444;
+    color:white;
+}
+
+.secondary{
+    background:#1f2937;
+    color:white;
+}
+
+.toast{
+    position:fixed;
+    bottom:30px;
+    left:50%;
+    transform:translateX(-50%) translateY(100px);
+
+    background:#111;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    color:white;
+
+    padding:14px 22px;
+
+    border-radius:14px;
+
+    transition:.3s ease;
+
+    opacity:0;
+}
+
+.toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+}
+
+@media(max-width:768px){
+
+    .counter{
+        line-height:1.2;
     }
 
-    body {
-        min-height: 100vh;
-        background: #000;
-        color: #fff;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-family: Inter, system-ui, sans-serif;
-        padding: 2rem;
+    .settings-btn{
+        width:56px;
+        height:56px;
+        font-size:22px;
     }
+}
 
-    .container {
-        width: 100%;
-        max-width: 1400px;
-        text-align: center;
-    }
-
-    .counter {
-        font-size: clamp(2.5rem, 8vw, 7rem);
-        font-weight: 800;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-    }
-
-    .started {
-        margin-top: 2rem;
-        font-size: clamp(0.9rem, 2vw, 1.2rem);
-        font-weight: 500;
-    }
-
-    @media (max-width: 640px) {
-        .counter {
-            line-height: 1.2;
-        }
-    }
 </style>
 </head>
 <body>
 
+<button class="settings-btn" id="settingsBtn">
+⚙
+</button>
+
 <div class="container">
+
     <div class="counter" id="counter">
-        0 days, 0 hours, 0 minutes, 0 seconds
+        0d 0h 0m 0s
     </div>
 
-    <div class="started">
-        Since 11 June 2026, 03:30 AM
+    <div class="started" id="startedText">
+        Since --
     </div>
+
 </div>
 
+<div class="modal" id="modal">
+
+    <div class="modal-card">
+
+        <div class="modal-title">
+            Edit Counter Start Time
+        </div>
+
+        <input
+            type="datetime-local"
+            id="dateInput"
+        >
+
+        <div class="actions">
+
+            <button
+                class="btn primary"
+                id="saveBtn">
+                Save Date
+            </button>
+
+            <button
+                class="btn danger"
+                id="resetBtn">
+                Reset To Current Time
+            </button>
+
+            <button
+                class="btn secondary"
+                id="cancelBtn">
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
-const start = new Date("2026-06-11T03:30:00");
 
-function updateCounter() {
-    const now = new Date();
+const STORAGE_KEY = "counter-start-time";
 
-    let diffMs = now - start;
+const defaultDate =
+    new Date("2026-06-11T03:30:00");
 
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-    diffMs %= (1000 * 60 * 60 * 24);
+let start =
+    new Date(
+        localStorage.getItem(STORAGE_KEY)
+        || defaultDate
+    );
 
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    diffMs %= (1000 * 60 * 60);
+const counter =
+    document.getElementById("counter");
 
-    const minutes = Math.floor(diffMs / (1000 * 60));
-    diffMs %= (1000 * 60);
+const startedText =
+    document.getElementById("startedText");
 
-    const seconds = Math.floor(diffMs / 1000);
+const modal =
+    document.getElementById("modal");
 
-    document.getElementById("counter").textContent =
+const toast =
+    document.getElementById("toast");
+
+function showToast(message){
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+        toast.classList.remove("show");
+    },2500);
+}
+
+function saveStartDate(date){
+
+    start = date;
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        date.toISOString()
+    );
+
+    renderStartDate();
+
+    showToast("Updated successfully");
+}
+
+function renderStartDate(){
+
+    startedText.textContent =
+        "Since " +
+        start.toLocaleString();
+}
+
+function updateCounter(){
+
+    let diff =
+        Date.now() -
+        start.getTime();
+
+    const days =
+        Math.floor(
+            diff / 86400000
+        );
+
+    diff %= 86400000;
+
+    const hours =
+        Math.floor(
+            diff / 3600000
+        );
+
+    diff %= 3600000;
+
+    const minutes =
+        Math.floor(
+            diff / 60000
+        );
+
+    diff %= 60000;
+
+    const seconds =
+        Math.floor(
+            diff / 1000
+        );
+
+    counter.textContent =
         `${days}d ${hours}h ${minutes}m ${seconds}s`;
 }
 
+function openModal(){
+
+    modal.classList.add("show");
+
+    const localDate =
+        new Date(
+            start.getTime()
+            -
+            start.getTimezoneOffset()*60000
+        );
+
+    document
+        .getElementById("dateInput")
+        .value =
+        localDate
+        .toISOString()
+        .slice(0,16);
+}
+
+function closeModal(){
+    modal.classList.remove("show");
+}
+
+document
+.getElementById("settingsBtn")
+.addEventListener(
+    "click",
+    openModal
+);
+
+document
+.getElementById("cancelBtn")
+.addEventListener(
+    "click",
+    closeModal
+);
+
+document
+.getElementById("saveBtn")
+.addEventListener(
+    "click",
+    ()=>{
+
+        const value =
+            document
+            .getElementById("dateInput")
+            .value;
+
+        if(!value){
+            showToast("Select a date");
+            return;
+        }
+
+        const confirmed =
+            confirm(
+                "Save this start date?"
+            );
+
+        if(!confirmed) return;
+
+        saveStartDate(
+            new Date(value)
+        );
+
+        closeModal();
+    }
+);
+
+document
+.getElementById("resetBtn")
+.addEventListener(
+    "click",
+    ()=>{
+
+        const confirmed =
+            confirm(
+                "Reset counter to current time?"
+            );
+
+        if(!confirmed) return;
+
+        saveStartDate(
+            new Date()
+        );
+
+        showToast(
+            "Counter reset"
+        );
+
+        closeModal();
+    }
+);
+
+window.addEventListener(
+    "keydown",
+    (e)=>{
+
+        if(e.key.toLowerCase()==="e"){
+            openModal();
+        }
+
+        if(e.key.toLowerCase()==="r"){
+
+            const confirmed =
+                confirm(
+                    "Reset counter?"
+                );
+
+            if(confirmed){
+
+                saveStartDate(
+                    new Date()
+                );
+            }
+        }
+
+        if(e.key==="Escape"){
+            closeModal();
+        }
+    }
+);
+
+renderStartDate();
 updateCounter();
-setInterval(updateCounter, 1000);
+
+setInterval(
+    updateCounter,
+    1000
+);
+
 </script>
 
 </body>
 </html>
+```
